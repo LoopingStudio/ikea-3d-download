@@ -1,0 +1,6 @@
+node_modules/
+*.glb
+*.gltf
+*.bin
+/out/
+.DS_Store

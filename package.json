@@ -1,0 +1,41 @@
+{
+  "name": "ikea-3d-download",
+  "version": "1.0.0",
+  "description": "Download IKEA 3D models as standard, widely compatible glTF/GLB files. CLI and library, with JSON output for scripts and AI agents.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "ikea-3d": "bin/ikea-3d.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "skills/",
+    "AGENTS.md",
+    "README.fr.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": ["ikea", "3d", "glb", "gltf", "furniture", "interior-design", "cli", "ai-agent", "blender", "threejs"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LoopingStudio/ikea-3d-download.git"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "^4.1.0",
+    "@gltf-transform/extensions": "^4.1.0",
+    "@gltf-transform/functions": "^4.1.0",
+    "draco3dgltf": "^1.5.7"
+  },
+  "optionalDependencies": {
+    "sharp": "^0.35.0"
+  }
+}
