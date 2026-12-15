@@ -45,6 +45,33 @@ ikea-3d 70214192 -o modeles
 ikea-3d info 80458207 -c fr -l fr
 ```
 
+## Avec une app d'IA (serveur MCP)
+
+`ikea-3d mcp` lance un serveur MCP local. Une fois qu'il est ajouté à l'app, l'IA cherche et télécharge les modèles toute seule, sans terminal. Ça marche dans Claude Desktop (chat compris), Claude Code, Cursor, VS Code, Codex et toute app compatible MCP. Les modèles vont dans `~/Downloads/ikea-3d`.
+
+**Claude Desktop :** ouvrez Réglages › Développeur › Modifier la configuration, ajoutez le bloc ci-dessous, puis quittez et relancez l'app.
+
+```json
+{
+  "mcpServers": {
+    "ikea-3d": {
+      "command": "npx",
+      "args": ["-y", "github:LoopingStudio/ikea-3d-download", "mcp"]
+    }
+  }
+}
+```
+
+**Claude Code :**
+
+```sh
+claude mcp add ikea-3d -- npx -y github:LoopingStudio/ikea-3d-download mcp
+```
+
+Ensuite, il suffit de demander, par exemple : *« Trouve une BILLY blanche de 80 cm et une commode blanche 4 tiroirs, et télécharge leurs modèles 3D dans un dossier chambre. »*
+
+Pour changer de dossier, ajoutez `"-o", "/mon/dossier"` après `"mcp"`. La configuration des autres apps est dans le [README anglais](README.md#mcp-server).
+
 ## Options principales
 
 | Option | Effet |

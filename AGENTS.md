@@ -2,6 +2,10 @@
 
 This file is for AI agents and for the people who script them. It covers the workflow, the JSON output and the error codes. It also works as the project's instructions for coding agents.
 
+## As an MCP server
+
+If the user's app supports MCP, `ikea-3d mcp` serves three tools: `search_products`, `get_product_info` and `download_models`. They return the same JSON as the commands below, in `structuredContent` and as text. `download_models` writes only inside its models folder, which you can narrow with a relative `subfolder`, and it overwrites files only when `overwrite` is true. Setup for each app is in the [README](README.md#mcp-server). The rules below still apply.
+
 ## Rules
 
 - Always pass `--json`. Stdout then holds exactly one JSON document, and messages for humans go to stderr.
@@ -116,5 +120,5 @@ Each item of `results` has `{ input, itemNo, ok, has3d, product }`.
 
 - `npm test` runs offline: the tests build an IKEA-like model in memory and replace `fetch`.
 - `IKEA_LIVE=1 npm test` also runs the tests against IKEA's real servers.
-- The code is plain ES modules with JSDoc and no build step. `src/ikea.js` talks to the network, `src/convert.js` converts models, `src/index.js` holds the public API and `bin/ikea-3d.js` is the command-line tool.
+- The code is plain ES modules with JSDoc and no build step. `src/ikea.js` talks to the network, `src/convert.js` converts models, `src/index.js` holds the public API, `src/mcp.js` is the MCP server and `bin/ikea-3d.js` is the command-line tool.
 - Keep every request credential-free, and never add code that gets around an access control.

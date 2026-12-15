@@ -22,7 +22,7 @@ The "View in 3D" button on IKEA's product pages loads a model that most apps can
 - **Readable file names**, built from the link or the product name: `billy-bookcase-white-00263850.glb`.
 - **Search** the catalogue from the terminal. Each result says whether a model exists.
 - **Output options:** one `.glb` file or `.gltf` with separate files, JPEG, PNG or WebP textures, metres, centimetres, millimetres or inches, and Draco compression kept or removed.
-- **Script-friendly:** `--json` output, `--dry-run`, stable exit codes and error codes, and a JavaScript API.
+- **Agent-friendly:** a local MCP server for Claude Desktop, Cursor, VS Code and other AI apps, plus `--json` output, `--dry-run`, stable exit codes, error codes and a JavaScript API.
 - **Tested** on Linux, macOS and Windows, with Node.js 20, 22 and 24.
 
 Not every product has a model. Only those with a "View in 3D" button on their page do.
@@ -124,7 +124,94 @@ Exports: `download`, `search`, `productInfo`, `hasModel`, `fetchModel`, `convert
 
 ## Use with AI agents
 
-The tool is built to be driven by an agent: every command has a `--json` mode, the exit codes are stable, and each error has a machine-readable code. [AGENTS.md](AGENTS.md) describes the workflow and the JSON format. For Claude Code, copy [`skills/ikea-3d`](skills/ikea-3d) into `~/.claude/skills/`.
+There are two ways for an agent to use the tool:
+
+- **As an MCP server**, for AI apps such as Claude Desktop, Claude Code, Cursor, VS Code or Codex. The app gets three tools and calls them on its own. You do not need a terminal.
+- **From a terminal**, for agents that run commands. Every command has a `--json` mode, the exit codes are stable, and each error has a machine-readable code. [AGENTS.md](AGENTS.md) describes the workflow and the JSON format. For Claude Code, you can also copy [`skills/ikea-3d`](skills/ikea-3d) into `~/.claude/skills/`.
+
+### MCP server
+
+`ikea-3d mcp` runs a local [MCP](https://modelcontextprotocol.io) server over stdio. It offers three tools:
+
+| Tool | What it does |
+| --- | --- |
+| `search_products` | Searches the catalogue. Each result has its name, size, price, link and `has3d`. |
+| `get_product_info` | Gives product details and whether a model exists, without downloading. |
+| `download_models` | Downloads and converts models into the models folder, optionally into a subfolder of it. Returns the file paths and the sizes in cm. |
+
+Models go to `~/Downloads/ikea-3d`. To change that, add `"-o", "/your/folder"` after `"mcp"` in the configurations below, or set the `IKEA_3D_OUT` environment variable. The server never writes outside that folder, and it never overwrites a file unless the agent asks to.
+
+Add the server to your app:
+
+<details open>
+<summary><b>Claude Desktop</b></summary>
+
+Open Settings › Developer › Edit Config, add the block below, then quit and restart Claude Desktop.
+
+```json
+{
+  "mcpServers": {
+    "ikea-3d": {
+      "command": "npx",
+      "args": ["-y", "github:LoopingStudio/ikea-3d-download", "mcp"]
+    }
+  }
+}
+```
+</details>
+
+<details>
+<summary><b>Claude Code</b></summary>
+
+```sh
+claude mcp add ikea-3d -- npx -y github:LoopingStudio/ikea-3d-download mcp
+```
+</details>
+
+<details>
+<summary><b>Cursor</b></summary>
+
+Add the same block as for Claude Desktop to `~/.cursor/mcp.json`.
+</details>
+
+<details>
+<summary><b>VS Code</b></summary>
+
+Add this to `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "ikea-3d": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "github:LoopingStudio/ikea-3d-download", "mcp"]
+    }
+  }
+}
+```
+</details>
+
+<details>
+<summary><b>Codex</b></summary>
+
+Add this to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.ikea-3d]
+command = "npx"
+args = ["-y", "github:LoopingStudio/ikea-3d-download", "mcp"]
+```
+</details>
+
+Then ask in plain words, for example: *"I live in France. Find a white 80 cm BILLY bookcase and a white 4-drawer chest, and download their 3D models into a bedroom folder."*
+
+**Tips**
+
+- The first start takes a few seconds while npx downloads the tool. Later starts are faster.
+- If the app reports that it cannot find `npx`, which is common on macOS when Node.js was installed with nvm, replace `"npx"` with its full path. Run `which npx` to get it.
+- To lock a version, use `github:LoopingStudio/ikea-3d-download#v1.1.0`.
+- The server runs on your computer, and each person downloads their own models. It does not work in apps that only accept remote servers, such as claude.ai in a web browser.
 
 ## How it works
 

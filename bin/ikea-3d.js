@@ -12,6 +12,7 @@ Usage
   ikea-3d [get] <link|number>...     download models (the default command)
   ikea-3d info <link|number>...      product details and whether a 3D model exists
   ikea-3d search <words...>          search the catalogue, with a has3d flag per result
+  ikea-3d mcp [-o <dir>]             run as a local MCP server for AI apps (stdio)
 
 Inputs
   A product link (https://www.ikea.com/fr/fr/p/pax-caisson-darmoire-blanc-80458207/),
@@ -29,6 +30,9 @@ Options for get
       --force              overwrite existing files
       --dry-run            check that a model exists, download nothing
       --no-lookup          skip the product-name lookup (name files after the number)
+
+Option for mcp
+  -o, --out <dir>          models folder (default: $IKEA_3D_OUT, else ~/Downloads/ikea-3d)
 
 Options for every command
   -c, --country <cc>       IKEA country for names and search, e.g. fr, gb, de (default: from the link, else us)
@@ -81,7 +85,14 @@ if (v.help) { process.stdout.write(HELP + '\n'); process.exit(0); }
 if (v.version) { process.stdout.write(VERSION + '\n'); process.exit(0); }
 
 let [cmd, ...args] = positionals;
-if (!['get', 'info', 'search'].includes(cmd)) { args = positionals; cmd = 'get'; }
+if (!['get', 'info', 'search', 'mcp'].includes(cmd)) { args = positionals; cmd = 'get'; }
+
+if (cmd === 'mcp') {
+  if (args.length) usage('mcp takes no inputs; use -o <dir> to choose the models folder');
+  const { runStdio } = await import('../src/mcp.js');
+  await runStdio({ outDir: v.out, version: VERSION });
+  await new Promise(() => {}); // serve until the client closes stdin
+}
 
 if (!args.length && !process.stdin.isTTY && cmd !== 'search') {
   const text = await new Promise(res => { let s = ''; process.stdin.setEncoding('utf8'); process.stdin.on('data', c => s += c); process.stdin.on('end', () => res(s)); });
