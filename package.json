@@ -1,6 +1,6 @@
 {
   "name": "ikea-3d-download",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Download IKEA 3D models as standard, widely compatible glTF/GLB files. CLI and library, with JSON output for scripts and AI agents.",
   "license": "MIT",
   "type": "module",

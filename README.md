@@ -210,7 +210,7 @@ Then ask in plain words, for example: *"I live in France. Find a white 80 cm BIL
 
 - The first start takes a few seconds while npx downloads the tool. Later starts are faster.
 - If the app reports that it cannot find `npx`, which is common on macOS when Node.js was installed with nvm, replace `"npx"` with its full path. Run `which npx` to get it.
-- To lock a version, use `github:LoopingStudio/ikea-3d-download#v1.1.0`.
+- To lock a version, use `github:LoopingStudio/ikea-3d-download#v1.1.1`.
 - The server runs on your computer, and each person downloads their own models. It does not work in apps that only accept remote servers, such as claude.ai in a web browser.
 
 ## How it works

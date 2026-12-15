@@ -91,7 +91,9 @@ if (cmd === 'mcp') {
   if (args.length) usage('mcp takes no inputs; use -o <dir> to choose the models folder');
   const { runStdio } = await import('../src/mcp.js');
   await runStdio({ outDir: v.out, version: VERSION });
-  await new Promise(() => {}); // serve until the client closes stdin
+  // serve until the client closes stdin, then exit cleanly
+  await new Promise(done => { process.stdin.once('end', done); process.stdin.once('close', done); });
+  process.exit(0);
 }
 
 if (!args.length && !process.stdin.isTTY && cmd !== 'search') {

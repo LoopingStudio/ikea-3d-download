@@ -85,3 +85,15 @@ test('ikea-3d mcp speaks MCP over stdio', async () => {
     assert.equal((await client.listTools()).tools.length, 3);
   } finally { await client.close(); }
 });
+
+test('ikea-3d mcp exits cleanly when the client closes stdin', async () => {
+  const { spawn } = await import('node:child_process');
+  const child = spawn(process.execPath, [fileURLToPath(new URL('../bin/ikea-3d.js', import.meta.url)), 'mcp', '-o', tmpdir()], { stdio: ['pipe', 'pipe', 'pipe'] });
+  let stderr = '';
+  child.stderr.on('data', d => { stderr += d; });
+  await new Promise(r => setTimeout(r, 500));
+  child.stdin.end();
+  const code = await new Promise(r => child.on('exit', r));
+  assert.equal(code, 0, stderr);
+  assert.doesNotMatch(stderr, /unsettled/);
+});
