@@ -1,14 +1,17 @@
 # ikea-3d-download
 
+[![CI](https://github.com/LoopingStudio/ikea-3d-download/actions/workflows/ci.yml/badge.svg)](https://github.com/LoopingStudio/ikea-3d-download/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node.js](https://img.shields.io/badge/node-%E2%89%A520-339933.svg)](https://nodejs.org)
+[![MCP server](https://img.shields.io/badge/MCP-server-8A2BE2.svg)](#mcp-server)
+
 Download the 3D model of an IKEA product as a standard glTF/GLB file that Blender, three.js, Godot, Unreal and other glTF 2.0 apps can open. Use it to plan a room, mock up a render or furnish a 3D floor plan.
 
 ```sh
-npx github:LoopingStudio/ikea-3d-download https://www.ikea.com/us/en/p/billy-bookcase-white-00263850/
+npx -y github:LoopingStudio/ikea-3d-download https://www.ikea.com/us/en/p/billy-bookcase-white-00263850/
 ```
 
-```
-billy-bookcase-white-00263850.glb  79.8 × 28 × 202 cm (W × D × H)
-```
+<img src="docs/demo.svg" alt="A terminal: ikea-3d search lists BILLY bookcases, each marked 3D when a model exists; ikea-3d downloads two of them as GLB files and prints their sizes in centimetres; ikea-3d info reports a product that has no 3D model." width="820">
 
 [Version française](README.fr.md)
 
@@ -33,7 +36,7 @@ You need [Node.js](https://nodejs.org) 20 or later.
 
 | How | Command |
 | --- | --- |
-| Run once, nothing to install | `npx github:LoopingStudio/ikea-3d-download <link>` |
+| Run once, nothing to install | `npx -y github:LoopingStudio/ikea-3d-download <link>` |
 | Install the `ikea-3d` command | `npm install -g github:LoopingStudio/ikea-3d-download` |
 | From a clone | `git clone https://github.com/LoopingStudio/ikea-3d-download && cd ikea-3d-download && npm install && npm link` |
 | As a library | `npm install github:LoopingStudio/ikea-3d-download` |
@@ -42,26 +45,28 @@ You need [Node.js](https://nodejs.org) 20 or later.
 
 ## Usage
 
-The examples below call the installed command `ikea-3d`. With npx, replace it with `npx github:LoopingStudio/ikea-3d-download`.
+The examples below call the installed command `ikea-3d`. With npx, replace it with `npx -y github:LoopingStudio/ikea-3d-download`.
 
 ```sh
-# one product, into the current folder
+# one product from its link, into the current folder (any IKEA country works)
 ikea-3d https://www.ikea.com/fr/fr/p/pax-caisson-darmoire-blanc-80458207/
 
-# several products, into a folder, in centimetres
-ikea-3d 804.582.07 s49176074 -o models --units cm
+# search, then download the products marked 3D
+ikea-3d search "billy bookcase"
+ikea-3d 20522046 50522040 -o models
+
+# search another country's site, in its language and currency
+ikea-3d search "malm bed" --country gb
+ikea-3d 30404820 --country gb -o models --units cm
 
 # a list from a file, one link or number per line (lines starting with # are ignored)
 ikea-3d -o models < shopping-list.txt
 
-# search, then download what has a model
-ikea-3d search "malm bed" --country gb
-ikea-3d 69019083 -o models
-
 # check without downloading
-ikea-3d info 80458207
-ikea-3d --dry-run 80458207 70620346
+ikea-3d info 20522046 70620346
 ```
+
+Article numbers differ between countries for some products. Use `--country` when you search, so the numbers and product names match the site you shop on.
 
 ### Commands
 
@@ -164,8 +169,10 @@ Open Settings › Developer › Edit Config, add the block below, then quit and 
 <summary><b>Claude Code</b></summary>
 
 ```sh
-claude mcp add ikea-3d -- npx -y github:LoopingStudio/ikea-3d-download mcp
+claude mcp add -s user ikea-3d -- npx -y github:LoopingStudio/ikea-3d-download mcp
 ```
+
+`-s user` makes the server available in every project. Leave it out to add it to the current project only.
 </details>
 
 <details>
@@ -209,9 +216,19 @@ Then ask in plain words, for example: *"I live in France. Find a white 80 cm BIL
 **Tips**
 
 - The first start takes a few seconds while npx downloads the tool. Later starts are faster.
-- If the app reports that it cannot find `npx`, which is common on macOS when Node.js was installed with nvm, replace `"npx"` with its full path. Run `which npx` to get it.
-- To lock a version, use `github:LoopingStudio/ikea-3d-download#v1.1.1`.
+- To lock a version, use `github:LoopingStudio/ikea-3d-download#v1.1.2`.
 - The server runs on your computer, and each person downloads their own models. It does not work in apps that only accept remote servers, such as claude.ai in a web browser.
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| `NO_MODEL` or "no 3D model" | IKEA has no model for this product: its page has no "View in 3D" button. Run `ikea-3d search` and pick a similar product marked `3D`. |
+| The file name is just the number | The product search did not find the article on the chosen site. Add `--country` and `--lang` for the site the number comes from (for example `-c fr -l fr`), or set the name with `--name`. |
+| "sharp is not installed, textures stay in WebP" | sharp could not load on this system. Run `npm install sharp` where the tool is installed. Most apps still open WebP textures; Blender and three.js do. |
+| An AI app says it cannot find `npx` or that the server failed to start | This is common on macOS when Node.js was installed with nvm. Replace `"npx"` with its full path, which `which npx` prints, then restart the app. |
+| `EXISTS` | A file with the same name is already there. Add `--force` to replace it, or choose another `--name` or `--out` folder. |
+| `NETWORK` or `HTTP` | IKEA could not be reached or answered unexpectedly. Try again later. If it persists, check [the CI](https://github.com/LoopingStudio/ikea-3d-download/actions) and [open an issue](https://github.com/LoopingStudio/ikea-3d-download/issues). IKEA may have changed its servers. |
 
 ## How it works
 

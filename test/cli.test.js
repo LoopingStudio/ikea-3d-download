@@ -52,3 +52,12 @@ test('live: search, info, get and stdin against IKEA', { skip: !LIVE && 'set IKE
     assert.deepEqual(await readdir(dir), ['pax-caisson-darmoire-blanc-80458207.glb']);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
+
+test('live: the printed path is relative to the current folder', { skip: !LIVE && 'set IKEA_LIVE=1 to run' }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'ikea-3d-rel-'));
+  try {
+    const r = spawnSync(process.execPath, [BIN, '80458207', '-o', 'models', '--no-lookup'], { cwd: dir, encoding: 'utf8', timeout: 120_000 });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, new RegExp(`^models[\\\\/]80458207\\.glb  `, 'm'));
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});

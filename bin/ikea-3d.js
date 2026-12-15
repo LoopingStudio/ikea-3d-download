@@ -2,6 +2,7 @@
 // ikea-3d: download IKEA 3D models as standard glTF/GLB files.
 import { parseArgs } from 'node:util';
 import { readFileSync } from 'node:fs';
+import { relative, isAbsolute } from 'node:path';
 import { download, search, productInfo, hasModel, parseRef, IkeaError, TEXTURE_FORMATS, UNITS, loadSharp } from '../src/index.js';
 
 const VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
@@ -79,6 +80,8 @@ function usage(message) {
   process.exit(1);
 }
 const log = msg => { if (!json) process.stderr.write(msg + '\n'); };
+// paths inside the current folder are shown relative to it, others in full
+const shown = p => { const r = relative(process.cwd(), p); return r && !r.startsWith('..') && !isAbsolute(r) ? r : p; };
 const errOf = e => ({ code: e instanceof IkeaError ? e.code : 'UNEXPECTED', message: e.message });
 
 if (v.help) { process.stdout.write(HELP + '\n'); process.exit(0); }
@@ -168,7 +171,7 @@ for (const input of args) {
     if (v['dry-run']) log(`${r.itemNo}  ${r.has3d ? '3D model available' : 'no 3D model'}`);
     else {
       const d = r.dimensionsCm;
-      log(`${r.file}  ${d.width} × ${d.depth} × ${d.height} cm (W × D × H)`);
+      log(`${shown(r.file)}  ${d.width} × ${d.depth} × ${d.height} cm (W × D × H)`);
       for (const w of r.warnings ?? []) log(`  warning: ${w}`);
     }
   } catch (e) {
